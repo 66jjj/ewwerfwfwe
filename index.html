@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自动售货系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 1200px;
+            width: 100%;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .products-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-card.selected {
+            border: 2px solid #667eea;
+            background: #f0f4ff;
+        }
+
+        .product-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .product-price {
+            color: #667eea;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .product-stock {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stock-low {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .operations-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .operation-form {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .receipt {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px dashed #667eea;
+        }
+
+        .receipt h3 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .receipt-total {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #667eea;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 自动售货系统</h1>
+            <p>选择商品，完成购买，享受便捷购物体验</p>
+        </div>
+
+        <div id="messageArea"></div>
+
+        <div class="main-content">
+            <!-- 商品展示区域 -->
+            <div class="products-section">
+                <h2 class="section-title">📦 商品列表</h2>
+                <div id="productsGrid" class="products-grid">
+                    <!-- 商品卡片将在这里动态生成 -->
+                </div>
+            </div>
+
+            <!-- 操作区域 -->
+            <div class="operations-section">
+                <h2 class="section-title">⚙️ 操作面板</h2>
+
+                <!-- 购买操作 -->
+                <div class="operation-form">
+                    <h3>💰 购买商品</h3>
+                    <div class="form-group">
+                        <label for="purchaseProduct">选择商品:</label>
+                        <select id="purchaseProduct">
+                            <option value="">请选择商品</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="purchaseQuantity">购买数量:</label>
+                        <input type="number" id="purchaseQuantity" min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="purchaseMoney">支付金额 (¥):</label>
+                        <input type="number" id="purchaseMoney" min="0" step="0.01" placeholder="请输入支付金额">
+                    </div>
+                    <button class="btn btn-success" onclick="purchaseProduct()">立即购买</button>
+                </div>
+
+                <!-- 补货操作 -->
+                <div class="operation-form">
+                    <h3>📦 商品补货</h3>
+                    <div class="form-group">
+                        <label for="restockProduct">选择商品:</label>
+                        <select id="restockProduct">
+                            <option value="">请选择商品</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="restockQuantity">补货数量:</label>
+                        <input type="number" id="restockQuantity" min="1" value="1">
+                    </div>
+                    <button class="btn btn-warning" onclick="restockProduct()">补货</button>
+                </div>
+
+                <!-- 系统操作 -->
+                <div class="operation-form">
+                    <h3>🔧 系统操作</h3>
+                    <button class="btn" onclick="refreshProducts()">刷新商品列表</button>
+                    <button class="btn" onclick="showSystemInfo()">系统信息</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 购买收据区域 -->
+        <div id="receiptArea" style="display: none;">
+            <div class="receipt">
+                <h3>🧾 购买收据</h3>
+                <div id="receiptContent">
+                    <!-- 收据内容将在这里动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 商品类
+        class Product {
+            constructor(name, price, stock) {
+                this.name = name;
+                this.price = price;
+                this.stock = stock;
+            }
+
+            getInfo() {
+                return {
+                    name: this.name,
+                    price: this.price,
+                    stock: this.stock
+                };
+            }
+
+            addStock(amount) {
+                if (amount > 0) {
+                    this.stock += amount;
+                    return true;
+                }
+                return false;
+            }
+
+            reduceStock(amount) {
+                if (amount > 0 && this.stock >= amount) {
+                    this.stock -= amount;
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        // 售货机类
+        class SellingMachine {
+            constructor() {
+                this.products = new Map();
+                this.initializeProducts();
+            }
+
+            initializeProducts() {
+                this.addProduct('可乐', 3.5, 10);
+                this.addProduct('雪碧', 3.5, 8);
+                this.addProduct('矿泉水', 2.0, 15);
+                this.addProduct('薯片', 5.0, 6);
+                this.addProduct('巧克力', 4.5, 7);
+                this.addProduct('饼干', 3.0, 9);
+            }
+
+            addProduct(name, price, stock) {
+                if (this.products.has(name)) {
+                    const product = this.products.get(name);
+                    product.price = price;
+                    product.addStock(stock);
+                } else {
+                    const product = new Product(name, price, stock);
+                    this.products.set(name, product);
+                }
+            }
+
+            listProducts() {
+                const productList = [];
+                this.products.forEach((product, name) => {
+                    productList.push(product.getInfo());
+                });
+                return productList;
+            }
+
+            restock(productName, amount) {
+                if (!this.products.has(productName)) {
+                    return { success: false, message: `商品 "${productName}" 不存在` };
+                }
+
+                if (amount <= 0) {
+                    return { success: false, message: '补货数量必须大于0' };
+                }
+
+                const product = this.products.get(productName);
+                product.addStock(amount);
+                return {
+                    success: true,
+                    message: `成功给 "${productName}" 补货 ${amount} 件，当前库存: ${product.stock} 件`,
+                    newStock: product.stock
+                };
+            }
+
+            sellProduct(productName, quantity, money) {
+                if (!this.products.has(productName)) {
+                    return { success: false, message: `商品 "${productName}" 不存在` };
+                }
+
+                if (quantity <= 0) {
+                    return { success: false, message: '购买数量必须大于0' };
+                }
+
+                const product = this.products.get(productName);
+
+                if (product.stock < quantity) {
+                    return {
+                        success: false,
+                        message: `库存不足，当前库存: ${product.stock} 件，需要: ${quantity} 件`
+                    };
+                }
+
+                const totalPrice = product.price * quantity;
+
+                if (money < totalPrice) {
+                    const shortage = totalPrice - money;
+                    return {
+                        success: false,
+                        message: `金额不足，需要: ¥${totalPrice.toFixed(2)}，支付: ¥${money.toFixed(2)}，还差: ¥${shortage.toFixed(2)}`,
+                        needed: totalPrice,
+                        paid: money,
+                        shortage: shortage
+                    };
+                }
+
+                product.reduceStock(quantity);
+                const change = money - totalPrice;
+
+                return {
+                    success: true,
+                    message: '购买成功',
+                    product: productName,
+                    quantity: quantity,
+                    totalPrice: totalPrice,
+                    paid: money,
+                    change: change,
+                    remainingStock: product.stock
+                };
+            }
+
+            getProductInfo(productName) {
+                if (!this.products.has(productName)) {
+                    return null;
+                }
+                return this.products.get(productName).getInfo();
+            }
+        }
+
+        // 全局变量
+        let vendingMachine;
+
+        // 初始化系统
+        function initializeSystem() {
+            vendingMachine = new SellingMachine();
+            refreshProducts();
+            updateSelectOptions();
+            showMessage('系统初始化成功！欢迎使用自动售货系统！', 'success');
+        }
+
+        // 刷新商品显示
+        function refreshProducts() {
+            const productsGrid = document.getElementById('productsGrid');
+            const products = vendingMachine.listProducts();
+
+            productsGrid.innerHTML = '';
+
+            products.forEach(product => {
+                const card = createProductCard(product);
+                productsGrid.appendChild(card);
+            });
+        }
+
+        // 创建商品卡片
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+
+            const stockClass = product.stock <= 3 ? 'stock-low' : '';
+
+            card.innerHTML = `
+                <div class="product-name">${product.name}</div>
+                <div class="product-price">¥${product.price.toFixed(2)}</div>
+                <div class="product-stock ${stockClass}">库存: ${product.stock}件</div>
+            `;
+
+            card.onclick = () => selectProduct(product.name);
+
+            return card;
+        }
+
+        // 选择商品
+        function selectProduct(productName) {
+            document.getElementById('purchaseProduct').value = productName;
+
+            // 更新选中状态
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            event.currentTarget.classList.add('selected');
+        }
+
+        // 更新下拉选项
+        function updateSelectOptions() {
+            const products = vendingMachine.listProducts();
+            const purchaseSelect = document.getElementById('purchaseProduct');
+            const restockSelect = document.getElementById('restockProduct');
+
+            // 保存当前选择
+            const currentPurchase = purchaseSelect.value;
+            const currentRestock = restockSelect.value;
+
+            // 清空选项
+            purchaseSelect.innerHTML = '<option value="">请选择商品</option>';
+            restockSelect.innerHTML = '<option value="">请选择商品</option>';
+
+            // 添加商品选项
+            products.forEach(product => {
+                const option1 = document.createElement('option');
+                option1.value = product.name;
+                option1.textContent = `${product.name} (¥${product.price.toFixed(2)})`;
+                purchaseSelect.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = product.name;
+                option2.textContent = product.name;
+                restockSelect.appendChild(option2);
+            });
+
+            // 恢复选择
+            purchaseSelect.value = currentPurchase;
+            restockSelect.value = currentRestock;
+        }
+
+        // 购买商品
+        function purchaseProduct() {
+            const productName = document.getElementById('purchaseProduct').value;
+            const quantity = parseInt(document.getElementById('purchaseQuantity').value);
+            const money = parseFloat(document.getElementById('purchaseMoney').value);
+
+            if (!productName) {
+                showMessage('请选择要购买的商品', 'error');
+                return;
+            }
+
+            if (isNaN(quantity) || quantity <= 0) {
+                showMessage('请输入有效的购买数量', 'error');
+                return;
+            }
+
+            if (isNaN(money) || money <= 0) {
+                showMessage('请输入有效的支付金额', 'error');
+                return;
+            }
+
+            const result = vendingMachine.sellProduct(productName, quantity, money);
+
+            if (result.success) {
+                showMessage(`购买成功！${result.message}`, 'success');
+                showReceipt(result);
+                refreshProducts();
+                updateSelectOptions();
+
+                // 清空表单
+                document.getElementById('purchaseQuantity').value = '1';
+                document.getElementById('purchaseMoney').value = '';
+            } else {
+                showMessage(`购买失败：${result.message}`, 'error');
+            }
+        }
+
+        // 补货操作
+        function restockProduct() {
+            const productName = document.getElementById('restockProduct').value;
+            const quantity = parseInt(document.getElementById('restockQuantity').value);
+
+            if (!productName) {
+                showMessage('请选择要补货的商品', 'error');
+                return;
+            }
+
+            if (isNaN(quantity) || quantity <= 0) {
+                showMessage('请输入有效的补货数量', 'error');
+                return;
+            }
+
+            const result = vendingMachine.restock(productName, quantity);
+
+            if (result.success) {
+                showMessage(result.message, 'success');
+                refreshProducts();
+                updateSelectOptions();
+
+                // 清空表单
+                document.getElementById('restockQuantity').value = '1';
+            } else {
+                showMessage(`补货失败：${result.message}`, 'error');
+            }
+        }
+
+        // 显示收据
+        function showReceipt(result) {
+            const receiptArea = document.getElementById('receiptArea');
+            const receiptContent = document.getElementById('receiptContent');
+
+            const receiptTime = new Date().toLocaleString('zh-CN');
+
+            receiptContent.innerHTML = `
+                <div class="receipt-item">
+                    <span>商品名称:</span>
+                    <span>${result.product}</span>
+                </div>
+                <div class="receipt-item">
+                    <span>购买数量:</span>
+                    <span>${result.quantity} 件</span>
+                </div>
+                <div class="receipt-item">
+                    <span>单价:</span>
+                    <span>¥${(result.totalPrice / result.quantity).toFixed(2)}</span>
+                </div>
+                <div class="receipt-item">
+                    <span>总价:</span>
+                    <span>¥${result.totalPrice.toFixed(2)}</span>
+                </div>
+                <div class="receipt-item">
+                    <span>支付金额:</span>
+                    <span>¥${result.paid.toFixed(2)}</span>
+                </div>
+                <div class="receipt-item">
+                    <span>找零:</span>
+                    <span>¥${result.change.toFixed(2)}</span>
+                </div>
+                <div class="receipt-item">
+                    <span>剩余库存:</span>
+                    <span>${result.remainingStock} 件</span>
+                </div>
+                <div class="receipt-item">
+                    <span>购买时间:</span>
+                    <span>${receiptTime}</span>
+                </div>
+                <div class="receipt-total">
+                    <span>总计: ¥${result.totalPrice.toFixed(2)}</span>
+                </div>
+            `;
+
+            receiptArea.style.display = 'block';
+        }
+
+        // 显示消息
+        function showMessage(message, type = 'info') {
+            const messageArea = document.getElementById('messageArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+
+            messageArea.innerHTML = '';
+            messageArea.appendChild(messageDiv);
+
+            // 3秒后自动隐藏消息
+            setTimeout(() => {
+                messageDiv.style.opacity = '0';
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.parentNode.removeChild(messageDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // 显示系统信息
+        function showSystemInfo() {
+            const products = vendingMachine.listProducts();
+            let totalStock = 0;
+            let totalValue = 0;
+
+            products.forEach(product => {
+                totalStock += product.stock;
+                totalValue += product.price * product.stock;
+            });
+
+            const info = `
+                📊 系统统计信息：
+                商品种类: ${products.length} 种
+                总库存: ${totalStock} 件
+                总价值: ¥${totalValue.toFixed(2)}
+            `;
+
+            showMessage(info, 'info');
+        }
+
+        // 页面加载完成后初始化系统
+        document.addEventListener('DOMContentLoaded', initializeSystem);
+    </script>
+</body>
+
+</html>
